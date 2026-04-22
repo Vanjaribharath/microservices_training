@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Day 14/19 — BFF Gateway structured JSON logging.
+  Reactive context: traceId/spanId from Micrometer Tracing.
+-->
+<configuration>
+    <springProperty name="SERVICE_NAME" source="spring.application.name" defaultValue="bff-gateway"/>
+    <springProperty name="LOG_LEVEL" source="logging.level.root" defaultValue="INFO"/>
+
+    <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>traceId</includeMdcKeyName>
+            <includeMdcKeyName>spanId</includeMdcKeyName>
+            <customFields>{"service":"${SERVICE_NAME}"}</customFields>
+        </encoder>
+    </appender>
+
+    <logger name="com.capgemini.training" level="DEBUG" additivity="false">
+        <appender-ref ref="JSON_CONSOLE"/>
+    </logger>
+
+    <root level="${LOG_LEVEL}">
+        <appender-ref ref="JSON_CONSOLE"/>
+    </root>
+
+    <logger name="reactor.netty" level="WARN"/>
+    <logger name="io.netty" level="WARN"/>
+    <logger name="org.springframework.security" level="INFO"/>
+</configuration>

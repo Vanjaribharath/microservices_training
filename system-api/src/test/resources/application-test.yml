@@ -1,0 +1,16 @@
+# Test profile — Testcontainers overrides datasource via @DynamicPropertySource
+spring:
+  jpa:
+    show-sql: true
+  flyway:
+    enabled: true
+
+management:
+  tracing:
+    sampling:
+      probability: 0.0   # Disable tracing in tests
+
+logging:
+  level:
+    root: WARN
+    com.capgemini.training: DEBUG

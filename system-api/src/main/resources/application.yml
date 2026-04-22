@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: system-api
+  profiles:
+    active: local
+
+  # Day 6 — JPA: validate means Flyway owns schema, not Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false           # CRITICAL — prevents lazy-load in view anti-pattern
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 16
+
+  # Day 7 — Flyway migrations auto-run on startup
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+  # Day 22 — Graceful shutdown: wait 30s for in-flight requests
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+# Day 2 — Port for Layer 3
+server:
+  port: 8081
+  shutdown: graceful
+
+# Day 2, 20, 21, 22 — Actuator + Prometheus + Health Probes
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true             # Day 22 — K8s liveness/readiness/startup probes
+      group:
+        liveness:
+          include: livenessState,ping
+        readiness:
+          include: readinessState,database,productTable
+        startup:
+          include: readinessState
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  # Day 21 — OpenTelemetry W3C trace propagation
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: w3c
+  # Day 21 — Zipkin exporter (run Zipkin on port 9411)
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+
+# Day 19 — JSON log pattern with correlation + trace IDs from MDC
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%mdc{traceId:-},%mdc{spanId:-},%mdc{correlationId:-}]"
+  level:
+    root: INFO
+    com.capgemini.training: DEBUG
+    org.flywaydb: INFO
+    org.hibernate.SQL: DEBUG

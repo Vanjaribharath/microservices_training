@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: middleware
+  profiles:
+    active: local
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 8082
+  shutdown: graceful
+
+# Day 11 — system-api URL (override per profile)
+system-api:
+  url: ${SYSTEM_API_URL:http://localhost:8081}
+
+# Day 11 — Feign logging
+logging:
+  level:
+    com.capgemini.training.middleware.adapter.out.feign: DEBUG
+    root: INFO
+    com.capgemini.training: DEBUG
+  pattern:
+    correlation: "[${spring.application.name:},%mdc{traceId:-},%mdc{spanId:-},%mdc{correlationId:-}]"
+
+# Day 13 — Resilience4j configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      systemApi:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - feign.FeignException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+  retry:
+    instances:
+      systemApi:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - java.io.IOException
+          - feign.RetryableException
+  bulkhead:
+    instances:
+      systemApi:
+        maxConcurrentCalls: 20
+        maxWaitDuration: 100ms
+  timelimiter:
+    instances:
+      systemApi:
+        timeoutDuration: 5s
+
+# Day 20, 21, 22 — Actuator + Metrics + Tracing
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers,circuitbreakers,retries
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState,ping
+        readiness:
+          include: readinessState,systemApi
+        startup:
+          include: readinessState
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+    redis:
+      enabled: false
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: w3c
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+
+
+
+
+# Day 19 — Correlation ID pattern in logs

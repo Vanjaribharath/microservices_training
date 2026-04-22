@@ -1,0 +1,24 @@
+# Local development profile — no Docker required
+# Requires: PostgreSQL running on localhost:5432
+# Create DB: CREATE DATABASE training_db; CREATE USER appuser WITH PASSWORD 'secret'; GRANT ALL ON DATABASE training_db TO appuser;
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/training_db
+    username: appuser
+    password: secret
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      pool-name: SystemApiPool-Local
+
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    root: DEBUG
+    com.capgemini.training: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

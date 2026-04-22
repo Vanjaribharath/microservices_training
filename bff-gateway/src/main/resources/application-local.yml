@@ -1,0 +1,25 @@
+# Local development profile — middleware must be on :8082, system-api on :8081
+
+middleware:
+  url: http://localhost:8082
+
+system-api:
+  url: http://localhost:8081
+
+jwt:
+  secret: capgemini-training-secret-key-minimum-256-bits-required
+  expiration-seconds: 3600
+
+redis:
+  rate-limiter:
+    enabled: false   # Disable Redis rate limiting in local dev
+
+cors:
+  allowed-origins: http://localhost:3000,http://localhost:4200,http://localhost:5173
+
+logging:
+  level:
+    root: DEBUG
+    com.capgemini.training: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
